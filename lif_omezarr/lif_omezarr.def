@@ -1,0 +1,13 @@
+Bootstrap: docker
+From: python:3.12-slim
+
+%post
+    python3 -m pip install --no-cache-dir \
+        "gspread>=6,<7" \
+        "numpy>=1.26,<3" \
+        "numcodecs>=0.12,<0.14" \
+        "readlif==0.6.6" \
+        "zarr>=2.17,<3"
+
+%test
+    python3 -c "import gspread, numpy, numcodecs, readlif, zarr"

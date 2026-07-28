@@ -1,0 +1,13 @@
+nextflow run main.nf -profile local \
+  --input_dir /data/lif_project \
+  --outdir /data/lif_project/omezarr \
+  --workflow_stage all \
+  --s3_prefix s3embl/bucket/prefix \
+  --container_lif /path/to/lif-omezarr.sif \
+  --container_mc /path/to/minio-mc.sif \
+  --mc_config_dir "$HOME/.mc" \
+  --sheet_mode google \
+  --sheet_url "https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit" \
+  --sheet_name collection_table \
+  --google_key /path/to/service-account.json \
+  -resume

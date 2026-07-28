@@ -1,0 +1,162 @@
+Jul-24 11:30:50.888 [main] DEBUG nextflow.cli.Launcher - $> nextflow run main.nf -profile local --input_dir /mnt/c/projects/image_processing/test_datase_SF07 --outdir /mnt/c/projects/image_processing/test_datase_SF07/omezarr --workflow_stage all --container_lif /mnt/c/container/lif_omezarr.sif --container_mc /mnt/c/container/EMBL_mc_2024-05-03T11-21-07Z.sif --s3_prefix s3embl/temscreen/ --sheet_mode google --sheet_url 'https://docs.google.com/spreadsheets/d/1vFMQKq8MDs3nURapyu6odc58IlkWsWXj0sKeb06NLnE/edit?gid=918481250#gid=918481250' --sheet_name test_lif --google_key /mnt/c/repos/image_processing/trec-tem-screen-e98a2e03f58b.json -resume
+Jul-24 11:30:51.069 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 26.04.4
+Jul-24 11:30:51.106 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/home/rheinnec/.nextflow/plugins; core-plugins: nf-amazon@3.9.2,nf-azure@1.22.6,nf-cloudcache@0.6.0,nf-codecommit@0.5.3,nf-console@1.3.0,nf-google@1.27.3,nf-k8s@1.5.4,nf-seqera@0.21.0,nf-tower@1.28.1,nf-wave@1.21.0
+Jul-24 11:30:51.147 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+Jul-24 11:30:51.153 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+Jul-24 11:30:51.158 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.14.1 in 'deployment' mode
+Jul-24 11:30:51.177 [main] DEBUG nextflow.util.RetryConfig - Missing nextflow session - using default retry config
+Jul-24 11:30:51.361 [main] DEBUG nextflow.plugin.PluginUpdater - Using plugin repository: HttpPluginRepository [registry]; url=https://registry.nextflow.io/api
+Jul-24 11:30:51.398 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
+Jul-24 11:30:51.448 [main] DEBUG nextflow.config.ConfigBuilder - Found config local: /mnt/c/repos/image_processing/lif_omezarr/nextflow.config
+Jul-24 11:30:51.455 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /mnt/c/repos/image_processing/lif_omezarr/nextflow.config
+Jul-24 11:30:51.464 [main] DEBUG nextflow.config.ConfigParserFactory - Using config parser v2
+Jul-24 11:30:51.498 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `local`
+Jul-24 11:30:51.925 [main] DEBUG nextflow.config.ConfigBuilder - Available config profiles: [local, slurm]
+Jul-24 11:30:52.003 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins default=[]
+Jul-24 11:30:52.005 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins resolved requirement=[]
+Jul-24 11:30:52.025 [main] DEBUG n.secret.LocalSecretsProvider - Secrets store: /home/rheinnec/.nextflow/secrets/store.json
+Jul-24 11:30:52.029 [main] DEBUG nextflow.secret.SecretsLoader - Discovered secrets providers: [nextflow.secret.LocalSecretsProvider@74170687] - activable => nextflow.secret.LocalSecretsProvider@74170687
+Jul-24 11:30:52.050 [main] DEBUG nextflow.cli.CmdRun - Launching `main.nf` [amazing_lichterman] - revision: 3c995ef7e2
+Jul-24 11:30:52.140 [main] DEBUG nextflow.Session - Session UUID: b32942a2-ab20-496e-9931-85fdd53f7b3c
+Jul-24 11:30:52.146 [main] DEBUG nextflow.Session - Run name: amazing_lichterman
+Jul-24 11:30:52.148 [main] DEBUG nextflow.Session - Executor pool size: 22
+Jul-24 11:30:52.158 [main] DEBUG nextflow.file.FilePorter - File porter settings maxRetries=3; maxTransfers=50; pollTimeout=null
+Jul-24 11:30:52.166 [main] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'FileTransfer' minSize=10; maxSize=66; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Jul-24 11:30:52.190 [main] DEBUG nextflow.cli.CmdRun - 
+  Version: 26.04.4 build 12445
+  Created: 17-06-2026 16:30 UTC (18:30 CEST)
+  System: Linux 6.18.33.2-microsoft-standard-WSL2
+  Runtime: Groovy 4.0.31 on OpenJDK 64-Bit Server VM 17.0.19+10-1-22.04.2-Ubuntu
+  Encoding: UTF-8 (UTF-8)
+  Process: 12984@pc-schwab20 [127.0.1.1]
+  CPUs: 22 - Mem: 31.1 GB (28.8 GB) - Swap: 8 GB (8 GB)
+Jul-24 11:30:52.279 [main] DEBUG nextflow.Session - Work-dir: /mnt/c/repos/image_processing/lif_omezarr/work [v9fs]
+Jul-24 11:30:52.281 [main] DEBUG nextflow.Session - Script base path does not exist or is not a directory: /mnt/c/repos/image_processing/lif_omezarr/bin
+Jul-24 11:30:52.289 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[]
+Jul-24 11:30:52.302 [main] DEBUG nextflow.Session - Observer factory (v2): LinObserverFactory
+Jul-24 11:30:52.307 [main] DEBUG nextflow.Session - Observer factory (v2): DefaultObserverFactory
+Jul-24 11:30:52.354 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
+Jul-24 11:30:52.364 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 23; maxThreads: 1000
+Jul-24 11:30:52.502 [main] DEBUG nextflow.Session - Session start
+Jul-24 11:30:52.508 [main] DEBUG nextflow.script.ScriptLoaderFactory - Using script parser v2
+Jul-24 11:30:53.292 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
+Jul-24 11:30:53.483 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:DISCOVER_LIF_SCENES` matches process DISCOVER_LIF_SCENES
+Jul-24 11:30:53.492 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+Jul-24 11:30:53.495 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Jul-24 11:30:53.504 [main] DEBUG nextflow.executor.Executor - [warm up] executor > local
+Jul-24 11:30:53.515 [main] DEBUG n.processor.LocalPollingMonitor - Creating local task monitor for executor 'local' > cpus=22; memory=31.1 GB; capacity=22; pollInterval=100ms; dumpInterval=5m
+Jul-24 11:30:53.521 [main] DEBUG n.processor.TaskPollingMonitor - >>> barrier register (monitor: local)
+Jul-24 11:30:53.562 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'DISCOVER_LIF_SCENES': maxForks=0; fair=false; array=0
+Jul-24 11:30:53.644 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:CONVERT_LIF_SCENE` matches process CONVERT_LIF_SCENE
+Jul-24 11:30:53.648 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+Jul-24 11:30:53.650 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Jul-24 11:30:53.653 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'CONVERT_LIF_SCENE': maxForks=0; fair=false; array=0
+Jul-24 11:30:53.671 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:MAKE_MOBIE_COLLECTION` matches process MAKE_MOBIE_COLLECTION
+Jul-24 11:30:53.673 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+Jul-24 11:30:53.675 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Jul-24 11:30:53.677 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'MAKE_MOBIE_COLLECTION': maxForks=0; fair=false; array=0
+Jul-24 11:30:53.695 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:UPLOAD_COLLECTION_TO_GOOGLE` matches process UPLOAD_COLLECTION_TO_GOOGLE
+Jul-24 11:30:53.698 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+Jul-24 11:30:53.699 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Jul-24 11:30:53.704 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'UPLOAD_COLLECTION_TO_GOOGLE': maxForks=0; fair=false; array=0
+Jul-24 11:30:53.711 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:UPLOAD_OMEZARR` matches process UPLOAD_OMEZARR
+Jul-24 11:30:53.714 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+Jul-24 11:30:53.716 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Jul-24 11:30:53.718 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'UPLOAD_OMEZARR': maxForks=0; fair=false; array=0
+Jul-24 11:30:53.724 [main] DEBUG nextflow.Session - Process names: UPLOAD_OMEZARR, UPLOAD_COLLECTION_TO_GOOGLE, CONVERT_LIF_SCENE, DISCOVER_LIF_SCENES, MAKE_MOBIE_COLLECTION
+Jul-24 11:30:53.731 [main] DEBUG nextflow.Session - Igniting dataflow network (7)
+Jul-24 11:30:53.737 [PathVisitor-1] DEBUG nextflow.file.PathVisitor - files for syntax: glob; folder: /mnt/c/projects/image_processing/test_datase_SF07/; pattern: **.lif; options: [checkIfExists:true]
+Jul-24 11:30:53.737 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > DISCOVER_LIF_SCENES
+Jul-24 11:30:53.741 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > CONVERT_LIF_SCENE
+Jul-24 11:30:53.745 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > MAKE_MOBIE_COLLECTION
+Jul-24 11:30:53.748 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > UPLOAD_COLLECTION_TO_GOOGLE
+Jul-24 11:30:53.751 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > UPLOAD_OMEZARR
+Jul-24 11:30:53.753 [main] DEBUG nextflow.script.ScriptRunner - Parsed script files:
+  Main: /mnt/c/repos/image_processing/lif_omezarr/main.nf
+Jul-24 11:30:53.755 [main] DEBUG nextflow.script.ScriptRunner - > Awaiting termination 
+Jul-24 11:30:53.756 [main] DEBUG nextflow.Session - Session await
+Jul-24 11:30:54.099 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Jul-24 11:30:54.104 [Task submitter] INFO  nextflow.Session - [46/894a4f] Submitted process > DISCOVER_LIF_SCENES (SF07_HeLa_OS_T_A1)
+Jul-24 11:30:54.139 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Jul-24 11:30:54.141 [Task submitter] INFO  nextflow.Session - [3a/685e66] Submitted process > DISCOVER_LIF_SCENES (SF07_TH_WM_C_B4)
+Jul-24 11:30:55.161 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 1; name: DISCOVER_LIF_SCENES (SF07_HeLa_OS_T_A1); status: COMPLETED; exit: 0; error: -; workDir: /mnt/c/repos/image_processing/lif_omezarr/work/46/894a4fcdf4217305f36b516c30b36c]
+Jul-24 11:30:55.163 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=66; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Jul-24 11:30:55.167 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 2; name: DISCOVER_LIF_SCENES (SF07_TH_WM_C_B4); status: COMPLETED; exit: 0; error: -; workDir: /mnt/c/repos/image_processing/lif_omezarr/work/3a/685e66ced2ddabedbd110a1be8e37d]
+Jul-24 11:30:55.300 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Jul-24 11:30:55.302 [Task submitter] INFO  nextflow.Session - [09/fcf03e] Submitted process > CONVERT_LIF_SCENE (SF07_TH_WM_C_B4__s00_Image_3)
+Jul-24 11:30:55.317 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Jul-24 11:30:55.319 [Task submitter] INFO  nextflow.Session - [55/35ae92] Submitted process > CONVERT_LIF_SCENE (SF07_TH_WM_C_B4__s01_Image_2)
+Jul-24 11:30:55.334 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Jul-24 11:30:55.336 [Task submitter] INFO  nextflow.Session - [b7/57568e] Submitted process > CONVERT_LIF_SCENE (SF07_HeLa_OS_T_A1)
+Jul-24 11:31:02.640 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 5; name: CONVERT_LIF_SCENE (SF07_HeLa_OS_T_A1); status: COMPLETED; exit: 0; error: -; workDir: /mnt/c/repos/image_processing/lif_omezarr/work/b7/57568e82809d56a37930090e087369]
+Jul-24 11:31:02.668 [TaskFinalizer-3] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'PublishDir' minSize=10; maxSize=66; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Jul-24 11:31:02.721 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Jul-24 11:31:02.722 [Task submitter] INFO  nextflow.Session - [0c/96f38b] Submitted process > UPLOAD_OMEZARR (SF07_HeLa_OS_T_A1)
+Jul-24 11:31:03.546 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 6; name: UPLOAD_OMEZARR (SF07_HeLa_OS_T_A1); status: COMPLETED; exit: 1; error: -; workDir: /mnt/c/repos/image_processing/lif_omezarr/work/0c/96f38b73135af40352cdfd30c5980a]
+Jul-24 11:31:03.553 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Handling unexpected condition for
+  task: name=UPLOAD_OMEZARR (SF07_HeLa_OS_T_A1); work-dir=/mnt/c/repos/image_processing/lif_omezarr/work/0c/96f38b73135af40352cdfd30c5980a
+  error [nextflow.exception.ProcessFailedException]: Process `UPLOAD_OMEZARR (SF07_HeLa_OS_T_A1)` terminated with an error exit status (1)
+Jul-24 11:31:03.580 [TaskFinalizer-4] ERROR nextflow.processor.TaskProcessor - Error executing process > 'UPLOAD_OMEZARR (SF07_HeLa_OS_T_A1)'
+
+Caused by:
+  Process `UPLOAD_OMEZARR (SF07_HeLa_OS_T_A1)` terminated with an error exit status (1)
+
+
+Command executed:
+
+  mc cp "SF07_HeLa_OS_T_A1.ome.zarr/" "s3embl/temscreen//SF07_HeLa_OS_T_A1.ome.zarr/" --recursive
+  touch "SF07_HeLa_OS_T_A1.uploaded"
+
+Command exit status:
+  1
+
+Command output:
+  
+  ENV Snapshot created on Wed May 20 11:28:48 CEST 2026 for mc/2024-05-03T11-21-07Z
+  
+  
+  Happy computing.
+
+Command error:
+  INFO:    Environment variable SINGULARITYENV_NXF_TASK_WORKDIR is set, but APPTAINERENV_NXF_TASK_WORKDIR is preferred
+  
+  ENV Snapshot created on Wed May 20 11:28:48 CEST 2026 for mc/2024-05-03T11-21-07Z
+  
+  
+  Happy computing.
+  
+  mc: <ERROR> Unable to save new mc config. mkdir /home/rheinnec: read-only file system.
+
+Work dir:
+  /mnt/c/repos/image_processing/lif_omezarr/work/0c/96f38b73135af40352cdfd30c5980a
+
+Container:
+  /mnt/c/container/EMBL_mc_2024-05-03T11-21-07Z.sif
+
+Tip: view the complete command output by changing to the process work dir and entering the command `cat .command.out`
+Jul-24 11:31:03.592 [TaskFinalizer-4] DEBUG nextflow.Session - Session aborted -- Cause: Process `UPLOAD_OMEZARR (SF07_HeLa_OS_T_A1)` terminated with an error exit status (1)
+Jul-24 11:31:03.610 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: local) - terminating tasks monitor poll loop
+Jul-24 11:31:03.616 [TaskFinalizer-4] DEBUG nextflow.Session - The following nodes are still active:
+[process] MAKE_MOBIE_COLLECTION
+  status=ACTIVE
+  port 0: (value) OPEN  ; channel: metadata_files
+  port 1: (cntrl) -     ; channel: $
+
+[process] UPLOAD_COLLECTION_TO_GOOGLE
+  status=ACTIVE
+  port 0: (value) OPEN  ; channel: collection_table
+  port 1: (value) bound ; channel: google_key
+  port 2: (cntrl) -     ; channel: $
+
+[process] UPLOAD_OMEZARR
+  status=ACTIVE
+  port 0: (queue) OPEN  ; channel: -
+  port 1: (cntrl) -     ; channel: $
+
+Jul-24 11:31:03.622 [TaskFinalizer-4] WARN  n.processor.TaskPollingMonitor - Killing running tasks (2)
+Jul-24 11:31:03.645 [TaskFinalizer-4] DEBUG n.trace.WorkflowStatsObserver - Workflow completed > WorkflowStats[succeededCount=3; failedCount=1; ignoredCount=0; cachedCount=0; pendingCount=0; submittedCount=0; runningCount=0; retriesCount=0; abortedCount=2; succeedDuration=9.2s; failedDuration=805ms; cachedDuration=0ms;loadCpus=0; loadMemory=0; peakRunning=3; peakCpus=3; peakMemory=12 GB; ]
+Jul-24 11:31:03.795 [main] DEBUG nextflow.Session - Session await > all processes finished
+Jul-24 11:31:03.796 [main] DEBUG nextflow.Session - Session await > all barriers passed
+Jul-24 11:31:03.798 [main] DEBUG n.trace.WorkflowStatsObserver - Workflow completed > WorkflowStats[succeededCount=3; failedCount=1; ignoredCount=0; cachedCount=0; pendingCount=0; submittedCount=0; runningCount=0; retriesCount=0; abortedCount=2; succeedDuration=9.2s; failedDuration=805ms; cachedDuration=0ms;loadCpus=0; loadMemory=0; peakRunning=3; peakCpus=3; peakMemory=12 GB; ]
+Jul-24 11:31:03.814 [main] DEBUG nextflow.cache.CacheDB - Closing CacheDB done
+Jul-24 11:31:03.839 [main] DEBUG nextflow.script.ScriptRunner - > Execution complete -- Goodbye
