@@ -40,7 +40,7 @@ process STAGEMRC {
 
     script:
     """
-    cp "${raw_mrc}" "${filename}.mrc"
+    cp ${raw_mrc} "${filename}.mrc"
     """
 }
 
@@ -137,7 +137,7 @@ process EXTRACTIMAGESTATS {
     tuple val(filename), path(correctionblend_mrc), val(req_mem)
 
     output:
-    path "*_image_stats.tsv", emit: image_stats
+    tuple val(filename), path("*_image_stats.tsv"), emit: image_stats
 
     script:
     """
@@ -246,20 +246,26 @@ process MAKECOLLECTIONTABLE {
     containerOptions "--bind /g --bind /scratch --bind /home"
 
     input:
-    tuple val(filename), val(zarr_name), path(upload_done)
-    path image_stats
+    tuple val(batch_id), val(filenames), val(zarr_names), path(upload_dones), path(image_stats)
 
     output:
     path "collection_table.tsv"
     path "done.tsv"
 
     script:
+    def manifest_rows = (0..<filenames.size()).collect { i ->
+        "${filenames[i]}\t${zarr_names[i]}\t${image_stats[i].name}"
+    }
+    def manifest_lines = ["image_name\tzarr_name\timage_stats"] + manifest_rows
+    def manifest_args = manifest_lines.collect { line ->
+        "'" + line.replace("'", "'\"'\"'") + "'"
+    }.join(' ')
     """
+    printf '%s\n' ${manifest_args} > batch_manifest.tsv
+
     Rscript "${params.script_dir}/make_single_collection_table.R" \
-      --image_name "${filename}" \
-      --zarr_name "${zarr_name}" \
       --s3_bucket "${params.s3_bucket}" \
-      --image_stats "${image_stats}" \
+      --batch_manifest "batch_manifest.tsv" \
       --sheet_mode "${params.sheet_mode}" \
       --google_key "${params.google_key}" \
       --sheet_url "${params.sheet_url}" \
@@ -270,22 +276,48 @@ process MAKECOLLECTIONTABLE {
 
 workflow {
     if (params.input_mrc == null) {
-        error "Missing required parameter: --input_mrc /path/to/image.mrc"
+        error "Missing required parameter: --input_mrc /path/to/image.mrc-or-directory"
     }
 
     if (!(params.workflow_stage in ["process", "all"])) {
         error "params.workflow_stage must be 'process' or 'all'"
     }
 
-    input_file = file(params.input_mrc, checkIfExists: true)
-    selected_name = params.image_name ?: input_file.baseName
-    safe_name = selected_name.replaceAll(/[^A-Za-z0-9_.-]/, "_")
+    input_path = file(params.input_mrc, checkIfExists: true)
+    input_is_directory = input_path.toFile().isDirectory()
+
+    if (input_is_directory && params.image_name != null) {
+        error "--image_name can only be used when --input_mrc points to one file"
+    }
+
+    input_files = input_is_directory \
+        ? input_path.toFile().listFiles()
+            .findAll { it.isFile() && it.name.toLowerCase().endsWith('.mrc') }
+            .sort { a, b -> a.name <=> b.name }
+            .collect { it.toPath() }
+        : [input_path]
+
+    if (input_files.isEmpty()) {
+        error "No .mrc files found directly in input directory: ${input_path}"
+    }
+
+    input_records = input_files.collect { input_file ->
+        def selected_name = params.image_name ?: input_file.baseName
+        def safe_name = selected_name.replaceAll(/[^A-Za-z0-9_.-]/, "_")
+        tuple(safe_name, input_file, params.req_mem)
+    }
+
+    output_names = input_records.collect { it[0] }
+    duplicate_names = output_names.countBy { it }.findAll { name, count -> count > 1 }.keySet()
+    if (!duplicate_names.isEmpty()) {
+        error "Input files produce duplicate output names after sanitizing: ${duplicate_names.join(', ')}"
+    }
 
     Channel
-        .of(tuple(safe_name, input_file, params.req_mem))
-        .set { single_mrc_ch }
+        .fromList(input_records)
+        .set { mrc_ch }
 
-    STAGEMRC(single_mrc_ch)
+    STAGEMRC(mrc_ch)
     JUSTBLEND(STAGEMRC.out.staged_mrc)
     CORRECTIONBLEND(JUSTBLEND.out.justblend_tup)
     CORRECTGRADIENT(CORRECTIONBLEND.out.correctionblend_tup)
@@ -295,6 +327,15 @@ workflow {
 
     if (params.workflow_stage == "all") {
         S3UPLOAD(EUBICONVERSION.out.omezarr_tup)
-        MAKECOLLECTIONTABLE(S3UPLOAD.out.uploaded, EXTRACTIMAGESTATS.out.image_stats)
+
+        S3UPLOAD.out.uploaded
+            .join(EXTRACTIMAGESTATS.out.image_stats, by: 0)
+            .map { filename, zarr_name, upload_done, image_stats ->
+                tuple('batch', filename, zarr_name, upload_done, image_stats)
+            }
+            .groupTuple()
+            .set { collection_batch_ch }
+
+        MAKECOLLECTIONTABLE(collection_batch_ch)
     }
 }

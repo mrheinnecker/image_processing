@@ -6,6 +6,7 @@ spec <- matrix(c(
   "zarr_name", "z", 1, "character",
   "s3_bucket", "b", 1, "character",
   "image_stats", "i", 1, "character",
+  "batch_manifest", "f", 1, "character",
   "sheet_mode", "m", 1, "character",
   "google_key", "k", 1, "character",
   "sheet_url", "u", 1, "character",
@@ -15,10 +16,19 @@ spec <- matrix(c(
 
 opt <- getopt(spec)
 
-required <- c("image_name", "zarr_name", "s3_bucket", "image_stats")
+required <- c("s3_bucket")
 missing <- required[map_lgl(required, ~is.null(opt[[.x]]) || is.na(opt[[.x]]))]
 if (length(missing) > 0) {
   stop("Missing required option(s): ", paste(missing, collapse = ", "))
+}
+
+has_batch_manifest <- !is.null(opt$batch_manifest) && !is.na(opt$batch_manifest)
+if (!has_batch_manifest) {
+  single_required <- c("image_name", "zarr_name", "image_stats")
+  missing <- single_required[map_lgl(single_required, ~is.null(opt[[.x]]) || is.na(opt[[.x]]))]
+  if (length(missing) > 0) {
+    stop("Missing required option(s): ", paste(missing, collapse = ", "))
+  }
 }
 
 default_if_missing <- function(value, default) {
@@ -47,26 +57,40 @@ public_s3_base_url <- function(bucket) {
   }
 }
 
-stats <- read_tsv(opt$image_stats, col_types = cols(.default = col_character()))
-if (nrow(stats) == 0) {
-  stop("Image stats file has no rows: ", opt$image_stats)
+if (has_batch_manifest) {
+  inputs <- read_tsv(opt$batch_manifest, col_types = cols(.default = col_character()))
+  expected_columns <- c("image_name", "zarr_name", "image_stats")
+  if (!all(expected_columns %in% names(inputs))) {
+    stop("Batch manifest must contain columns: ", paste(expected_columns, collapse = ", "))
+  }
+} else {
+  inputs <- tibble(
+    image_name = opt$image_name,
+    zarr_name = opt$zarr_name,
+    image_stats = opt$image_stats
+  )
 }
 
-zarr_name <- opt$zarr_name %>% str_remove("/+$")
-uri <- file.path(public_s3_base_url(opt$s3_bucket), zarr_name)
+collection_table <- pmap_dfr(inputs, function(image_name, zarr_name, image_stats, ...) {
+  stats <- read_tsv(image_stats, col_types = cols(.default = col_character()))
+  if (nrow(stats) == 0) {
+    stop("Image stats file has no rows: ", image_stats)
+  }
 
-collection_table <- tibble(
-  uri = uri,
-  name = opt$image_name,
-  view = opt$image_name,
-  grid = opt$image_name,
-  source_name = zarr_name,
-  exclusive = TRUE
-) %>%
-  left_join(
-    stats %>% select(any_of(c("name", "min_gray", "max_gray", "contrast_limits"))),
-    by = c("name" = "name")
-  )
+  zarr_name <- zarr_name %>% str_remove("/+$")
+  tibble(
+    uri = file.path(public_s3_base_url(opt$s3_bucket), zarr_name),
+    name = image_name,
+    view = image_name,
+    grid = image_name,
+    source_name = zarr_name,
+    exclusive = TRUE
+  ) %>%
+    left_join(
+      stats %>% select(any_of(c("name", "min_gray", "max_gray", "contrast_limits"))),
+      by = c("name" = "name")
+    )
+})
 
 write_tsv(collection_table, file = local_collection_table)
 

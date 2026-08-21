@@ -8,7 +8,7 @@ timestamp="$(date +%Y-%m-%d_%H-%M)"
 usage() {
   cat <<EOF
 Usage:
-  bash main.sh --input_mrc /path/to/image.mrc --sheet_url URL --sheet_name SHEET --s3_bucket BUCKET/PREFIX [options]
+  bash tem/main.sh --input_mrc /path/to/image.mrc-or-directory [options]
 
 Profiles:
   local        Run locally without containers by default; stops after local OME-Zarr generation.
@@ -16,14 +16,14 @@ Profiles:
   cluster      Run on Slurm with Singularity; uploads to S3 and writes Google Sheet by default.
 
 Required for a full upload run:
-  --input_mrc PATH        Input MRC file.
+  --input_mrc PATH        Input MRC file or directory containing MRC files.
   --sheet_url URL         Google Sheet URL to write the collection table.
   --sheet_name VALUE      Google Sheet tab name.
   --s3_bucket VALUE       MinIO/S3 target path, for example s3embl/temscreen/single_images.
 
 Options:
   --profile VALUE         local, interactive, or cluster.
-  --image_name VALUE      Output dataset name. Defaults to the input MRC basename.
+  --image_name VALUE      Output name for single-file input only; defaults to its basename.
   --workflow_stage VALUE  process or all.
   --sheet_mode VALUE      local or google.
   --google_key PATH       Google service-account JSON key.
