@@ -29,12 +29,14 @@ bash tem/main.sh \
 
 ```bash
 bash tem/main.sh \
-  --profile interactive \
+  --profile cluster \
   --workflow_stage process \
   --input_mrc /path/to/mrc_directory
 ```
 
 Directory discovery is non-recursive and accepts `.mrc` case-insensitively. Each image uses its filename without the `.mrc` extension as its output name. `--image_name` is only valid for single-file input.
+
+Use `--profile cluster` when launching from a login node so jobs are submitted to Slurm. Use `--profile interactive` only from within an allocated interactive compute session.
 
 `workflow_stage=process` produces the corrected MRC, PNG preview, image stats, and OME-Zarr locally. `workflow_stage=all` also uploads the OME-Zarr to `--s3_bucket` and writes the collection table.
 

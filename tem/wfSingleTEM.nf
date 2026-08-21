@@ -33,14 +33,14 @@ process STAGEMRC {
     containerOptions "--bind /g --bind /home --bind /scratch"
 
     input:
-    tuple val(filename), path(raw_mrc), val(req_mem)
+    tuple val(filename), path(raw_mrc, stageAs: "input/source.mrc"), val(req_mem)
 
     output:
     tuple val(filename), path("${filename}.mrc"), val(req_mem), emit: staged_mrc
 
     script:
     """
-    cp ${raw_mrc} "${filename}.mrc"
+    cp "${raw_mrc}" "${filename}.mrc"
     """
 }
 
