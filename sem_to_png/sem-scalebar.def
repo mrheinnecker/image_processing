@@ -3,13 +3,16 @@ From: python:3.12-slim
 
 %labels
     Author Codex
-    Description Add calibrated scale bars to 2D TIFF images and export PNG files
+    Description Add calibrated, labelled scale bars to 2D TIFF images and export PNG files
 
 %files
     add_scalebar.py /opt/sem-scalebar/add_scalebar.py
     requirements.txt /opt/sem-scalebar/requirements.txt
 
 %post
+    # DejaVu has the µ glyph for the scale-bar label; Pillow's built-in font does not.
+    apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core
+    rm -rf /var/lib/apt/lists/*
     python3 -m pip install --no-cache-dir -r /opt/sem-scalebar/requirements.txt
     chmod 0755 /opt/sem-scalebar/add_scalebar.py
 

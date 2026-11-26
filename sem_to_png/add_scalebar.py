@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Add a physically calibrated scale bar to TIFF images and export PNG files."""
+"""Add a physically calibrated, labelled scale bar to TIFF images and export PNG files."""
 
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from pathlib import Path
 from typing import Iterable, Optional, Tuple
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 UNIT_TO_UM = {
@@ -100,10 +101,52 @@ def windows_to_wsl_path(raw_path: str) -> Path:
     return Path(raw_path).expanduser()
 
 
+def minmax_scale(image: Image.Image) -> Image.Image:
+    """Linearly stretch the image's own minimum and maximum to 0-255."""
+    if not image.mode.startswith("I"):
+        return ImageOps.autocontrast(image.convert("L"))
+    wide = image.convert("I")
+    low, high = wide.getextrema()
+    if high == low:
+        return Image.new("L", wide.size)
+    scale = 255 / (high - low)
+    offset = -low * scale
+    return wide.point(lambda value: value * scale + offset).convert("L")
+
+
+def nice_bar_um(field_width_um: float, fraction: float) -> float:
+    """Round length (1, 2 or 5 x 10^n µm) closest to `fraction` of the field width."""
+    target = field_width_um * fraction
+    exponent = math.floor(math.log10(target))
+    candidates = [
+        step * 10.0 ** power
+        for power in (exponent - 1, exponent, exponent + 1)
+        for step in (1, 2, 5)
+    ]
+    return min(candidates, key=lambda length: abs(math.log(length / target)))
+
+
+def load_font(size: int) -> Tuple[ImageFont.ImageFont, bool]:
+    """A scalable font and whether it can draw "µ"; Pillow's built-in font cannot."""
+    try:
+        return ImageFont.truetype("DejaVuSans.ttf", size), True
+    except OSError:
+        return ImageFont.load_default(size=size), False
+
+
+def format_length(length_um: float, micro_sign: bool) -> str:
+    if length_um >= 1000:
+        return f"{length_um / 1000:g} mm"
+    if length_um < 1:
+        return f"{length_um * 1000:g} nm"
+    return f"{length_um:g} {'µm' if micro_sign else 'um'}"
+
+
 def add_bar(
     image: Image.Image,
     bar_pixels: int,
     position: str,
+    length_um: float,
 ) -> Image.Image:
     canvas = image.convert("RGB")
     width, height = canvas.size
@@ -116,11 +159,22 @@ def add_bar(
     bar_left = width - margin - bar_pixels if right_aligned else margin
     bar_top = height - margin - thickness if bottom_aligned else margin
 
-    # The white rectangle has the exact calibrated length and no border or label.
+    # The white rectangle has the exact calibrated length.
     draw.rectangle(
         (bar_left, bar_top, bar_left + bar_pixels - 1, bar_top + thickness - 1),
         fill="white",
     )
+
+    # Label centred on the bar: above it at the bottom, below it at the top.
+    font, micro_sign = load_font(max(10, round(height * 0.035)))
+    label = format_length(length_um, micro_sign)
+    left, top, right, bottom = draw.textbbox((0, 0), label, font=font)
+    text_width, text_height = right - left, bottom - top
+    gap = thickness
+    text_x = bar_left + (bar_pixels - text_width) / 2
+    text_x = min(max(text_x, margin), width - margin - text_width)
+    text_y = bar_top - gap - text_height if bottom_aligned else bar_top + thickness + gap
+    draw.text((text_x - left, text_y - top), label, font=font, fill="white")
     return canvas
 
 
@@ -132,7 +186,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir", help="Output folder (default: <input>/png_with_scalebar)"
     )
-    parser.add_argument("--bar-um", type=float, default=5.0, help="Scale-bar length in µm (default: 5)")
+    parser.add_argument(
+        "--bar-um", type=float,
+        help="Fixed scale-bar length in µm for every image (default: chosen per image, see --bar-fraction)",
+    )
+    parser.add_argument(
+        "--bar-fraction", type=float, default=0.1,
+        help="Without --bar-um, use the round length (1, 2, 5 x 10^n) closest to this "
+             "fraction of the image width (default: 0.1)",
+    )
     parser.add_argument(
         "--pixel-size-um", type=float,
         help="Override metadata with a pixel width in µm/pixel (applied to every image)",
@@ -140,6 +202,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--position", choices=("bottom-right", "bottom-left", "top-right", "top-left"),
         default="bottom-right", help="Scale-bar position (default: bottom-right)",
+    )
+    parser.add_argument(
+        "--minmax", action="store_true",
+        help="Stretch each image's minimum and maximum gray value to 0-255 before adding the bar",
     )
     parser.add_argument("--recursive", action="store_true", help="Search subfolders recursively")
     parser.add_argument("--overwrite", action="store_true", help="Replace existing output PNGs")
@@ -157,8 +223,9 @@ def main() -> int:
     if not input_dir.is_dir():
         print(f"ERROR: input folder does not exist: {input_dir}", file=sys.stderr)
         return 2
-    if args.bar_um <= 0 or (args.pixel_size_um is not None and args.pixel_size_um <= 0):
-        print("ERROR: --bar-um and --pixel-size-um must be positive", file=sys.stderr)
+    if any(value is not None and value <= 0
+           for value in (args.bar_um, args.pixel_size_um, args.bar_fraction)):
+        print("ERROR: --bar-um, --bar-fraction and --pixel-size-um must be positive", file=sys.stderr)
         return 2
 
     globber = input_dir.rglob if args.recursive else input_dir.glob
@@ -188,20 +255,22 @@ def main() -> int:
                         "no supported pixel calibration found; supply --pixel-size-um"
                     )
 
-                bar_pixels = round(args.bar_um / pixel_size)
+                bar_um = args.bar_um or nice_bar_um(image.width * pixel_size, args.bar_fraction)
+                bar_pixels = round(bar_um / pixel_size)
                 if bar_pixels < 1:
                     raise ValueError("scale bar is less than one pixel at this calibration")
                 if bar_pixels > image.width * 0.8:
                     raise ValueError(
-                        f"{args.bar_um:g} µm bar would be {bar_pixels} px, over 80% of image width"
+                        f"{bar_um:g} µm bar would be {bar_pixels} px, over 80% of image width"
                     )
 
-                result = add_bar(image, bar_pixels, args.position)
+                pixels = minmax_scale(image) if args.minmax else image
+                result = add_bar(pixels, bar_pixels, args.position, bar_um)
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 result.save(destination, format="PNG", optimize=True)
                 print(
                     f"OK    {source.name} -> {destination} | "
-                    f"{pixel_size:.6g} µm/px, bar={bar_pixels} px ({calibration_source})"
+                    f"{pixel_size:.6g} µm/px, bar={bar_um:g} µm = {bar_pixels} px ({calibration_source})"
                 )
                 completed += 1
         except Exception as exc:
