@@ -29,6 +29,13 @@ apptainer run --bind /mnt/c:/mnt/c sem-scalebar.sif \
   '/mnt/c/projects/image_processing/SEM_to_png/Forst_2026-07-25'
 ```
 
+
+```bash
+apptainer run --bind /g /g/schwab/marco/container_legacy/sem-scalebar.sif \
+  '/g/schwab/marco/sem/2026-08-20/F'
+```
+
+
 The script also accepts a Windows-style input path when invoked from WSL:
 
 ```bash
